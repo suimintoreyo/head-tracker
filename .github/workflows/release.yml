@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: タグとアプリの版を照合
+        run: node -e "const version = require('./package.json').version; if (process.env.GITHUB_REF_NAME !== 'v' + version) throw new Error('タグと package.json の版を揃えてください');"
+      - run: npm ci
+      - run: npm run dist:win
+      - name: 配布するファイルを取り出す
+        shell: bash
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          mkdir release
+          cp "dist/head-tracker-$version-win-x64.exe" release/
+      - name: インストーラーのビルドの証明を付ける
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: release/head-tracker-*-win-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-win
+          path: release/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-win
+          path: release
+      - name: SHA-256 の一覧を作る
+        working-directory: release
+        run: sha256sum head-tracker-*-win-x64.exe > SHA256SUMS.txt
+      - name: SHA-256 一覧のビルドの証明を付ける
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: release/SHA256SUMS.txt
+      - name: GitHub リリースに添付
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          PC カメラで頭の向きと位置を読み取り、TrackIR 対応ゲームの視点を動かす Windows（64 ビット）用アプリです。顔モデルを同梱しているので、インストール後はオフラインで使えます。
+
+          `-win-x64.exe` をダウンロードして開いてください。インストーラーは Authenticode 未署名です。Windows 実機でのゲーム連携は未確認です。
+
+          `SHA256SUMS.txt` でファイルの SHA-256 を照合できます。インストーラーと一覧に GitHub Actions のビルド証明が付いています。[使い方と確認手順](https://github.com/suimintoreyo/head-tracker#readme)
+          EOF
+          gh release create "$GITHUB_REF_NAME" head-tracker-*-win-x64.exe SHA256SUMS.txt --verify-tag --generate-notes --notes "$(cat notes.md)"

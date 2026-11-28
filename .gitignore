@@ -1,0 +1,6 @@
+/node_modules/
+/dist/
+/vendor/face_landmarker.task
+/vendor/mediapipe/
+.DS_Store
+*.log

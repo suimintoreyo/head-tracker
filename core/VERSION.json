@@ -1,0 +1,18 @@
+{
+  "version": "2.2.0",
+  "sha256": {
+    "core/headtrack.js": "b03555252a8aca09f8bf405fffe02132b77bdd928f50bfd8fb5265d2011510b1",
+    "core/manifest.json": "10d05bea4bcd0c3e63312169316075d8cd632b21ff6ff8a5271f8db65e719f6b",
+    "core/trackir.mjs": "bbb7f12458fe4be181fbed0cdd58b473027240013b1f79d187af17b418367a4d",
+    "core/trackir-win.mjs": "1dce8f937647ec833da43049723403199d66d10685feadddd074bbcfc4fd70a7",
+    "core/headtrack-angles.js": "de1911cfd7d1a3fe002da51ba63151b1ac2dd9c89cb82001352c133df60758ae",
+    "vendor/trackir/LICENSE": "66aa9359ffe362f36743d1c9aea9818f3ae987915b1deda205e77bdeee3c3eab",
+    "vendor/trackir/README.md": "ef98d14bba1d9edbe5c322fbd6ec912adb98ef91a99a5ef1c065154754d5738e",
+    "vendor/trackir/NPClient.dll": "53335e3036edaea2d448e46f1da322e64c036947012f353f7bca2b608272067c",
+    "vendor/trackir/NPClient64.dll": "4304e6ad75da96295d55447463527eebf9c3eca1624c38263e4e3fa48df7ae6f",
+    "vendor/trackir/freetrackclient.dll": "180dde82dc19a58326faf3ce44134d40d1abbed2129aab610cec51344a70c717",
+    "vendor/trackir/freetrackclient64.dll": "a39deabb2449ec18c55251a9c15f61118b61ca53b2a9b0f473e047e55c965eeb",
+    "vendor/trackir/TrackIR.exe": "17f06a7af0ab914d66c213526977ea72160f18ee37dec04bc0d2adcd58ebeb96",
+    "vendor/trackir/facetracknoir supported games.csv": "9fed2bd29f957859178ee1a548d2ebd33f385e639b075e73a133c9c52a0fdaff"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "headtrack",
+  "name": "ヘッドトラッキング",
+  "version": "2.2.0",
+  "minApp": "1.7.0",
+  "description": "頭の向きと位置を TrackIR に対応したゲームへ渡し、視点を動かします（Windows）。",
+  "permissions": ["pose", "trackir"],
+  "net": [],
+  "defaults": {
+    "yawGain": 1.5,
+    "pitchGain": 1.5,
+    "rollGain": 1.5,
+    "yawRangeEnabled": false,
+    "yawHeadAngle": 5,
+    "yawGameAngle": 20,
+    "yawSensitivityEnabled": false,
+    "yawSensitivityWidth": 2,
+    "yawSensitivityCenter": 3,
+    "yawSensitivityFactor": 2,
+    "pitchRangeEnabled": false,
+    "pitchHeadAngle": 5,
+    "pitchGameAngle": 20,
+    "pitchSensitivityEnabled": false,
+    "pitchSensitivityWidth": 2,
+    "pitchSensitivityCenter": 3,
+    "pitchSensitivityFactor": 2,
+    "rollRangeEnabled": false,
+    "rollHeadAngle": 5,
+    "rollGameAngle": 20,
+    "rollSensitivityEnabled": false,
+    "rollSensitivityWidth": 2,
+    "rollSensitivityCenter": 3,
+    "rollSensitivityFactor": 2,
+    "xGain": 1,
+    "yGain": 1,
+    "zGain": 1,
+    "angleDeadzone": 1,
+    "positionDeadzone": 0.5,
+    "smoothing": 0.5,
+    "yawInvert": false,
+    "pitchInvert": false,
+    "rollInvert": false,
+    "xInvert": false,
+    "yInvert": false,
+    "zInvert": false
+  },
+  "ui": {
+    "help": "頭を左右・上下に向けたり、身を乗り出したりすると、ゲームの視点が動きます。",
+    "blocks": [
+      {
+        "type": "meters",
+        "items": [
+          {"key": "yaw", "label": "左右の向き", "unit": "°", "range": 45},
+          {"key": "pitch", "label": "上下の向き", "unit": "°", "range": 45},
+          {"key": "roll", "label": "首の傾き", "unit": "°", "range": 45},
+          {"key": "x", "label": "左右の位置", "unit": " cm", "range": 15},
+          {"key": "y", "label": "上下の位置", "unit": " cm", "range": 15},
+          {"key": "z", "label": "前後の位置", "unit": " cm", "range": 15}
+        ]
+      },
+      {
+        "type": "button",
+        "id": "center",
+        "label": "今の姿勢をゲームの正面にする",
+        "primary": true,
+        "help": "ふだんの姿勢でまっすぐ前を見て押す（アバターの正面は変わらない）"
+      },
+      {
+        "type": "steps",
+        "title": "はじめての準備",
+        "items": [
+          "本物の TrackIR のソフトや opentrack は止めておく",
+          "上のスイッチをオンにする",
+          "ゲームのヘッドトラッキングの設定で **TrackIR** を選ぶ（場所はゲームによって違います）",
+          "逆に動くときは「反転」で、その向きや位置のスイッチをオンにする"
+        ]
+      },
+      {
+        "type": "fields",
+        "title": "動きの調整",
+        "collapsed": true,
+        "items": [
+          {"key": "yawGain", "label": "左右の向きの倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "pitchGain", "label": "上下の向きの倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "rollGain", "label": "首の傾きの倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "xGain", "label": "左右の位置の倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "yGain", "label": "上下の位置の倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "zGain", "label": "前後の位置の倍率", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "positionDeadzone", "label": "位置の遊び（cm）", "type": "range", "min": 0, "max": 3, "step": 0.1},
+          {"key": "smoothing", "label": "ぶれ止め", "type": "range", "min": 0, "max": 1, "step": 0.05}
+        ]
+      },
+      {
+        "type": "fields",
+        "title": "角度の指定",
+        "collapsed": true,
+        "headtrackAngles": true,
+        "help": "角度は正面から片側の値です。オンにした向きは、頭の回転範囲の端でゲーム視点が設定した上限に達します。頭の回転範囲が正面のあそび以下のときは止まります。感度倍率は区間外との比です。感度区間は正面のあそびと頭の回転範囲の間に収まるよう調整されます。",
+        "items": [
+          {"key": "angleDeadzone", "label": "正面のあそび（全方向共通・度）", "type": "range", "min": 0, "max": 20, "step": 0.1},
+          {"key": "yawRangeEnabled", "label": "左右の向きを角度で指定", "type": "checkbox"},
+          {"key": "yawHeadAngle", "label": "頭の回転範囲（左右・度）", "type": "range", "min": 0.1, "max": 180, "step": 0.1},
+          {"key": "yawGameAngle", "label": "ゲーム視点の回転範囲（左右・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "yawSensitivityEnabled", "label": "区間ごとの感度を使う（左右）", "type": "checkbox"},
+          {"key": "yawSensitivityWidth", "label": "感度を変える幅（左右・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "yawSensitivityCenter", "label": "区間の中心（左右・度）", "type": "range", "min": 0, "max": 180, "step": 0.05},
+          {"key": "yawSensitivityFactor", "label": "感度倍率（左右）", "type": "range", "min": 0.1, "max": 4, "step": 0.1},
+          {"key": "pitchRangeEnabled", "label": "上下の向きを角度で指定", "type": "checkbox"},
+          {"key": "pitchHeadAngle", "label": "頭の回転範囲（上下・度）", "type": "range", "min": 0.1, "max": 180, "step": 0.1},
+          {"key": "pitchGameAngle", "label": "ゲーム視点の回転範囲（上下・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "pitchSensitivityEnabled", "label": "区間ごとの感度を使う（上下）", "type": "checkbox"},
+          {"key": "pitchSensitivityWidth", "label": "感度を変える幅（上下・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "pitchSensitivityCenter", "label": "区間の中心（上下・度）", "type": "range", "min": 0, "max": 180, "step": 0.05},
+          {"key": "pitchSensitivityFactor", "label": "感度倍率（上下）", "type": "range", "min": 0.1, "max": 4, "step": 0.1},
+          {"key": "rollRangeEnabled", "label": "首の傾きを角度で指定", "type": "checkbox"},
+          {"key": "rollHeadAngle", "label": "頭の回転範囲（首の傾き・度）", "type": "range", "min": 0.1, "max": 180, "step": 0.1},
+          {"key": "rollGameAngle", "label": "ゲーム視点の回転範囲（首の傾き・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "rollSensitivityEnabled", "label": "区間ごとの感度を使う（首の傾き）", "type": "checkbox"},
+          {"key": "rollSensitivityWidth", "label": "感度を変える幅（首の傾き・度）", "type": "range", "min": 0, "max": 180, "step": 0.1},
+          {"key": "rollSensitivityCenter", "label": "区間の中心（首の傾き・度）", "type": "range", "min": 0, "max": 180, "step": 0.05},
+          {"key": "rollSensitivityFactor", "label": "感度倍率（首の傾き）", "type": "range", "min": 0.1, "max": 4, "step": 0.1}
+        ]
+      },
+      {
+        "type": "fields",
+        "title": "反転",
+        "collapsed": true,
+        "items": [
+          {"key": "yawInvert", "label": "左右の向き", "type": "checkbox"},
+          {"key": "pitchInvert", "label": "上下の向き", "type": "checkbox"},
+          {"key": "rollInvert", "label": "首の傾き", "type": "checkbox"},
+          {"key": "xInvert", "label": "左右の位置", "type": "checkbox"},
+          {"key": "yInvert", "label": "上下の位置", "type": "checkbox"},
+          {"key": "zInvert", "label": "前後の位置", "type": "checkbox"}
+        ]
+      },
+      {
+        "type": "note",
+        "text": "対応ゲームの例（TrackIR に対応したもの）：Star Citizen・Microsoft Flight Simulator・DCS World・Elite Dangerous・American Truck Simulator など",
+        "faint": true
+      }
+    ]
+  }
+}

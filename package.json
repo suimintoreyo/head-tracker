@@ -1,0 +1,74 @@
+{
+  "name": "head-tracker",
+  "productName": "Head Tracker",
+  "version": "0.1.0",
+  "description": "PC のカメラで頭の動きを読み取り、TrackIR 対応ゲームの視点を動かす Windows アプリ",
+  "author": "suimintoreyo",
+  "private": true,
+  "type": "module",
+  "main": "app/main.mjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "sync-core": "node scripts/sync-core.mjs",
+    "prepare-bundle": "node scripts/prepare.mjs",
+    "start": "npm run prepare-bundle && electron .",
+    "dist:win": "npm run prepare-bundle && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "koffi": "2.16.4"
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "0.10.14",
+    "electron": "45.3.4",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.suimintoreyo.headtracker",
+    "artifactName": "head-tracker-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
+    "files": [
+      "app/**",
+      "core/**",
+      "ui/**",
+      "vendor/face_landmarker.task",
+      "vendor/mediapipe/**",
+      "!node_modules/koffi/build/koffi/!(win32_x64)/**"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**/*.node"
+    ],
+    "win": {
+      "signExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "vendor/trackir",
+          "to": "trackir"
+        },
+        {
+          "from": "vendor/README.md",
+          "to": "THIRD-PARTY.md"
+        },
+        {
+          "from": "vendor/MEDIAPIPE-LICENSE.txt",
+          "to": "MEDIAPIPE-LICENSE.txt"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "differentialPackage": false,
+      "shortcutName": "Head Tracker"
+    }
+  }
+}

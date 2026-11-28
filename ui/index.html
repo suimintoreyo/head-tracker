@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ヘッドトラッカー</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <h1>ヘッドトラッカー</h1>
+
+    <section class="card" aria-label="トラッキング">
+      <div class="camera-settings">
+        <label class="camera-field">
+          <span>PC カメラ</span>
+          <select id="camera-device" disabled>
+            <option value="">システムの既定のカメラ</option>
+          </select>
+        </label>
+        <label class="camera-field">
+          <span>カメラの更新頻度</span>
+          <select id="camera-fps" disabled>
+            <option value="30">30 Hz</option>
+            <option value="60" selected>60 Hz</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="tracking-actions">
+        <button type="button" id="toggle-tracking" class="button primary" disabled>開始</button>
+        <button type="button" id="center-tracking" class="button" title="ふだんの姿勢で正面を向いて押します" disabled>正面合わせ</button>
+        <div id="tracking-status" class="tracking-status">
+          <span id="tracking-label" role="status">読み込み中…</span>
+          <span id="tracking-rates" class="tracking-rates" hidden></span>
+        </div>
+      </div>
+      <p id="control-error" class="help warn" role="status" hidden></p>
+      <p class="help">ゲーム側で TrackIR を選んでください。公式の TrackIR ソフト、opentrack、線画アバターのヘッドトラッキングは停止してください。</p>
+      <video id="camera-video" autoplay muted playsinline hidden></video>
+    </section>
+
+    <section class="card angle-card" aria-labelledby="angle-title">
+      <h2 id="angle-title">角度の指定</h2>
+      <div data-head-angle-panel></div>
+    </section>
+
+    <div id="motion-settings" class="motion-settings"></div>
+  </main>
+
+  <script src="app://head-tracker/core/headtrack-angles.js"></script>
+  <script type="module" src="./renderer.mjs"></script>
+</body>
+</html>
