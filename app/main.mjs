@@ -92,14 +92,17 @@ function openWindow() {
     } });
   window = w;
   const wc = w.webContents;
+  let cameraListEnabled = false;
   const fromUi = (event) => event.sender === wc && event.senderFrame?.parent === null && event.senderFrame.url === entry;
-  const cameraAllowed = (contents, details) => Boolean(runtime) && contents === wc && details.isMainFrame &&
+  const fromCameraUi = (contents, details) => contents === wc && details.isMainFrame &&
     details.requestingUrl === entry && wc.getURL() === entry;
+  // デバイス名の取得とカメラ映像の取得は別々に許可する。
   ses.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => permission === "media" &&
+    (runtime || cameraListEnabled) &&
     (requestingOrigin === origin || requestingOrigin === origin + "/") && details.mediaType === "video" &&
-    cameraAllowed(contents, details));
-  ses.setPermissionRequestHandler((contents, permission, reply, details) => reply(permission === "media" &&
-    details.mediaTypes?.length === 1 && details.mediaTypes[0] === "video" && cameraAllowed(contents, details)));
+    fromCameraUi(contents, details));
+  ses.setPermissionRequestHandler((contents, permission, reply, details) => reply(Boolean(runtime) && permission === "media" &&
+    details.mediaTypes?.length === 1 && details.mediaTypes[0] === "video" && fromCameraUi(contents, details)));
   ses.setDevicePermissionHandler(() => false);
   ses.on("will-download", (event) => event.preventDefault());
   serveApp(ses);
@@ -107,7 +110,14 @@ function openWindow() {
   for (const event of ["will-navigate", "will-frame-navigate", "will-redirect", "will-attach-webview"]) {
     wc.on(event, (request) => request.preventDefault());
   }
-  for (const [name, method] of Object.entries(handlers)) {
+  const actions = {
+    ...handlers,
+    enableCameraList() {
+      cameraListEnabled = true;
+      return ok();
+    },
+  };
+  for (const [name, method] of Object.entries(actions)) {
     wc.ipc.handle(channel + name, (event, ...args) => {
       if (!fromUi(event)) return blocked();
       try { return method(...args); }
@@ -119,10 +129,14 @@ function openWindow() {
     if (pose?.face === false || (pose?.face === true && axes.every((axis) => Number.isFinite(pose[axis]) &&
         Math.abs(pose[axis]) <= 1e5))) runtime.pose(pose);
   });
+  function resetCamera() {
+    cameraListEnabled = false;
+    stopTracking();
+  }
   wc.on("did-start-navigation", (navigation) => {
-    if (navigation.isMainFrame && !navigation.isSameDocument) stopTracking();
+    if (navigation.isMainFrame && !navigation.isSameDocument) resetCamera();
   });
-  wc.on("render-process-gone", stopTracking);
+  wc.on("render-process-gone", resetCamera);
   w.on("unresponsive", () => { if (runtime) runtimeError(new Error("画面から応答がありません")); });
   w.on("close", stopTracking);
   if (win32) w.on("session-end", stopTracking);

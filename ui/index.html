@@ -14,7 +14,7 @@
       <div class="camera-settings">
         <label class="camera-field">
           <span>PC カメラ</span>
-          <select id="camera-device" disabled>
+          <select id="camera-device" aria-describedby="camera-help" disabled>
             <option value="">システムの既定のカメラ</option>
           </select>
         </label>
@@ -26,6 +26,11 @@
           </select>
         </label>
       </div>
+      <div class="tracking-actions">
+        <button type="button" id="find-cameras" class="button" aria-describedby="camera-help" disabled>カメラを探す</button>
+        <p id="camera-help" class="help camera-help">対応する Android は、データ通信対応の USB ケーブルでつなぎ、スマホの「USB の接続用途」で「ウェブカメラ」を選びます。「カメラを探す」を押し、「PC カメラ」でスマホを選んでから「開始」を押します。</p>
+      </div>
+      <p id="camera-message" class="help" role="status" hidden></p>
 
       <div class="tracking-actions">
         <button type="button" id="toggle-tracking" class="button primary" disabled>開始</button>

@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld("headTracker", {
   },
   setSettings: (patch) => ipcRenderer.invoke(channel + "setSettings", patch),
   setCamera: (options) => ipcRenderer.invoke(channel + "setCamera", options),
+  enableCameraList: () => ipcRenderer.invoke(channel + "enableCameraList"),
   center: () => ipcRenderer.invoke(channel + "center"),
   pushPose: (pose) => {
     if (pose?.face === false) latest = { face: false };

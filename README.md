@@ -6,21 +6,21 @@ Windows x64 の PC カメラで頭の向きと位置を読み取り、TrackIR �
 
 Windows（64 ビット）で `-win-x64.exe` をダウンロードして開きます。インストールが終わったら、スタートメニューから「Head Tracker」を開きます。[GitHub のリリース](https://github.com/suimintoreyo/head-tracker/releases/latest)
 
-インストーラーは Authenticode 未署名のため、開くときに Windows の警告が出ることがあります。GitHub Actions のビルド証明と SHA-256 は下の手順で確認できます。Windows 実機でのゲーム連携は未確認です。
+インストーラーは Authenticode 未署名のため、開くときに Windows の警告が出ることがあります。GitHub Actions のビルド証明と SHA-256 は下の手順で確認できます。Android の USB ウェブカメラと Windows 実機でのゲーム連携は未確認です。
 
 ### ファイルが本物か確かめる
 
 ダウンロードしたフォルダーで GitHub CLI のコマンドを実行すると、インストーラーと `SHA256SUMS.txt` がこのリポジトリの GitHub Actions で作られたことを確認できます。別の版ではファイル名を置き換えてください。[GitHub CLI](https://cli.github.com/)・[GitHub の案内](https://docs.github.com/ja/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)
 
 ```powershell
-gh attestation verify .\head-tracker-0.1.0-win-x64.exe --repo suimintoreyo/head-tracker
+gh attestation verify .\head-tracker-0.1.1-win-x64.exe --repo suimintoreyo/head-tracker
 gh attestation verify .\SHA256SUMS.txt --repo suimintoreyo/head-tracker
 ```
 
 PowerShell の `Get-FileHash` で表示された値を、同じリリースの `SHA256SUMS.txt` と照らし合わせます。値が違ったらリリースページから取り直してください。[GitHub のリリース](https://github.com/suimintoreyo/head-tracker/releases/latest)
 
 ```powershell
-Get-FileHash .\head-tracker-0.1.0-win-x64.exe -Algorithm SHA256
+Get-FileHash .\head-tracker-0.1.1-win-x64.exe -Algorithm SHA256
 ```
 
 ## 使い方
@@ -29,6 +29,14 @@ Get-FileHash .\head-tracker-0.1.0-win-x64.exe -Algorithm SHA256
 2. アプリでカメラと更新頻度（30 / 60 Hz）を選んで「開始」を押します。
 3. ふだんの姿勢で正面を向き「正面合わせ」を押します。ゲームの設定で TrackIR を有効にします。
 4. 動きの大きさや向きが合わない場合は、角度・倍率・反転を調整します。「停止」でカメラとゲーム出力を止めます。
+
+### Android を USB カメラとして使う
+
+1. 「ウェブカメラ」に対応する Android を、データ通信対応の USB ケーブルで PC につなぎます。
+2. スマホの USB 通知を開き、「USB の接続用途」で「ウェブカメラ」を選びます。[Google Pixel の公式手順](https://support.google.com/pixelcamera/answer/14274129?hl=ja)
+3. ヘッドトラッカーで「カメラを探す」を押し、「PC カメラ」の一覧でスマホを選んでから「開始」を押します。トラッキング中は、先に「停止」を押します。
+
+このアプリで選べるのは、Windows がカメラとして認識する機器です。iPhone は Windows に USB ケーブルを挿すだけでは「PC カメラ」に出ません。スマホ版「線画アバター」からのトラッキング受信や USB テザリングを使う場合は、[線画アバター](https://github.com/suimintoreyo/line-face)の PC アプリを使います。
 
 ## 起動とビルド
 

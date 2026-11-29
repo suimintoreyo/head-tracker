@@ -66,6 +66,7 @@ h2 { font-size: 15px; }
 .camera-field { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 700; }
 .camera-field select { width: 100%; text-overflow: ellipsis; }
 .tracking-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.camera-help { flex: 1 1 230px; }
 .tracking-status {
   display: flex;
   flex: 1 1 215px;

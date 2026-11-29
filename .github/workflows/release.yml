@@ -69,7 +69,9 @@ jobs:
           cat > notes.md <<'EOF'
           PC カメラで頭の向きと位置を読み取り、TrackIR 対応ゲームの視点を動かす Windows（64 ビット）用アプリです。顔モデルを同梱しているので、インストール後はオフラインで使えます。
 
-          `-win-x64.exe` をダウンロードして開いてください。インストーラーは Authenticode 未署名です。Windows 実機でのゲーム連携は未確認です。
+          「カメラを探す」で、トラッキングを開始する前に PC が認識したカメラの一覧を更新できます。対応する Android では、データ通信対応の USB ケーブルで接続し、端末の「ウェブカメラ」モードを選んでから、アプリでカメラを探して選択します。[Android を USB カメラとして使う手順](https://github.com/suimintoreyo/head-tracker/blob/v0.1.1/README.md#android-を-usb-カメラとして使う)
+
+          `-win-x64.exe` をダウンロードして開いてください。インストーラーは Authenticode 未署名です。Android の USB ウェブカメラと Windows 実機でのゲーム連携は未確認です。
 
           `SHA256SUMS.txt` でファイルの SHA-256 を照合できます。インストーラーと一覧に GitHub Actions のビルド証明が付いています。[使い方と確認手順](https://github.com/suimintoreyo/head-tracker#readme)
           EOF

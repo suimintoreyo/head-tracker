@@ -3,6 +3,8 @@ import { createCameraTracking } from "./camera.mjs";
 const host = window.headTracker;
 const deviceSelect = document.querySelector("#camera-device");
 const fpsSelect = document.querySelector("#camera-fps");
+const findCamerasButton = document.querySelector("#find-cameras");
+const cameraMessageBox = document.querySelector("#camera-message");
 const toggleButton = document.querySelector("#toggle-tracking");
 const centerButton = document.querySelector("#center-tracking");
 const statusBox = document.querySelector("#tracking-status");
@@ -23,6 +25,8 @@ let cameraPatch;
 let centering = false;
 let devices = [];
 let deviceLookup = 0;
+let findingCameras = false;
+let cameraMessage = "";
 let updateAngles;
 let settingsSaved = Promise.resolve();
 
@@ -78,12 +82,16 @@ function angleSnapshot() {
 function render() {
   const busy = activity === "starting" || activity === "stopping";
   const canStop = activity === "running" || snapshot?.on;
-  const locked = !snapshot || busy || Boolean(cameraPatch);
+  const locked = !snapshot || busy || Boolean(cameraPatch) || findingCameras;
   toggleButton.disabled = locked;
   toggleButton.classList.toggle("primary", !canStop);
   toggleButton.classList.toggle("stop", Boolean(canStop));
   updateText(toggleButton, canStop ? "停止" : "開始");
   deviceSelect.disabled = fpsSelect.disabled = locked || Boolean(canStop);
+  findCamerasButton.disabled = deviceSelect.disabled;
+  updateText(findCamerasButton, findingCameras ? "検索中…" : "カメラを探す");
+  updateText(cameraMessageBox, cameraMessage);
+  cameraMessageBox.hidden = !cameraMessage;
   if (snapshot) {
     deviceSelect.value = cameraPatch?.deviceId ?? snapshot.deviceId ?? "";
     fpsSelect.value = String(cameraPatch?.fps ?? snapshot.fps ?? 60);
@@ -117,9 +125,30 @@ async function refreshDevices() {
     if (lookup !== deviceLookup || !list) return;
     devices = list.filter((device) => device.kind === "videoinput" && device.deviceId);
     renderDevices();
+    return devices;
   } catch {
     // Windows の許可が出るまでは、既定のカメラと保存済みのカメラを選べる。
   }
+}
+
+async function findCameras() {
+  if (findCamerasButton.disabled) return;
+  findingCameras = true;
+  cameraMessage = "";
+  render();
+
+  const failure = "カメラの一覧を読み込めませんでした。";
+  const enabled = await callHost(() => host.enableCameraList(), failure);
+  const found = enabled.ok ? await refreshDevices() : undefined;
+  if (!found) cameraMessage = enabled.error || failure;
+  else if (!found.length) cameraMessage = "カメラが見つかりません。USB 接続や PC のカメラ設定を確認してください。";
+  else cameraMessage = `${found.length} 台のカメラが見つかりました。`;
+  findingCameras = false;
+  render();
+}
+
+function onCameraDevicesChanged() {
+  if (!findingCameras) void refreshDevices();
 }
 
 function saveSettings(patch) {
@@ -224,9 +253,10 @@ function acceptState(next) {
 }
 
 async function startTracking() {
-  if (!snapshot || activity !== "idle" || snapshot.on || cameraPatch) return;
+  if (!snapshot || activity !== "idle" || snapshot.on || cameraPatch || findingCameras) return;
   activity = "starting";
   trackingError = controlError = "";
+  cameraMessage = "";
   cameraStatus = null;
   const { deviceId, fps } = snapshot;
   render();
@@ -285,6 +315,7 @@ toggleButton.addEventListener("click", () => {
 });
 deviceSelect.addEventListener("change", saveCamera);
 fpsSelect.addEventListener("change", saveCamera);
+findCamerasButton.addEventListener("click", findCameras);
 centerButton.addEventListener("click", async () => {
   centering = true;
   controlError = "";
@@ -294,14 +325,14 @@ centerButton.addEventListener("click", async () => {
   if (activity === "running" && !result.ok) controlError = result.error;
   render();
 });
-navigator.mediaDevices?.addEventListener("devicechange", refreshDevices);
+navigator.mediaDevices?.addEventListener("devicechange", onCameraDevicesChanged);
 
 const unsubscribe = host.onState(acceptState);
 window.addEventListener("pagehide", () => {
   activity = "idle";
   camera.stop();
   unsubscribe();
-  navigator.mediaDevices?.removeEventListener("devicechange", refreshDevices);
+  navigator.mediaDevices?.removeEventListener("devicechange", onCameraDevicesChanged);
 }, { once: true });
 
 try {
