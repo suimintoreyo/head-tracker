@@ -13,14 +13,14 @@ Windows（64 ビット）で `-win-x64.exe` をダウンロードして開きま
 ダウンロードしたフォルダーで GitHub CLI のコマンドを実行すると、インストーラーと `SHA256SUMS.txt` がこのリポジトリの GitHub Actions で作られたことを確認できます。別の版ではファイル名を置き換えてください。[GitHub CLI](https://cli.github.com/)・[GitHub の案内](https://docs.github.com/ja/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)
 
 ```powershell
-gh attestation verify .\head-tracker-0.1.1-win-x64.exe --repo suimintoreyo/head-tracker
+gh attestation verify .\head-tracker-0.2.0-win-x64.exe --repo suimintoreyo/head-tracker
 gh attestation verify .\SHA256SUMS.txt --repo suimintoreyo/head-tracker
 ```
 
 PowerShell の `Get-FileHash` で表示された値を、同じリリースの `SHA256SUMS.txt` と照らし合わせます。値が違ったらリリースページから取り直してください。[GitHub のリリース](https://github.com/suimintoreyo/head-tracker/releases/latest)
 
 ```powershell
-Get-FileHash .\head-tracker-0.1.1-win-x64.exe -Algorithm SHA256
+Get-FileHash .\head-tracker-0.2.0-win-x64.exe -Algorithm SHA256
 ```
 
 ## 使い方
