@@ -25,7 +25,7 @@ Get-FileHash .\head-tracker-0.1.1-win-x64.exe -Algorithm SHA256
 
 ## 使い方
 
-1. 線画アバターのヘッドトラッキング出力、opentrack、純正の TrackIR ソフトを停止します。
+1. TrackIR の信号を出すほかのソフト（純正の TrackIR ソフトや opentrack など）を停止します。
 2. アプリでカメラと更新頻度（30 / 60 Hz）を選んで「開始」を押します。
 3. ふだんの姿勢で正面を向き「正面合わせ」を押します。ゲームの設定で TrackIR を有効にします。
 4. 動きの大きさや向きが合わない場合は、角度・倍率・反転を調整します。「停止」でカメラとゲーム出力を止めます。
@@ -36,13 +36,13 @@ Get-FileHash .\head-tracker-0.1.1-win-x64.exe -Algorithm SHA256
 2. スマホの USB 通知を開き、「USB の接続用途」で「ウェブカメラ」を選びます。[Google Pixel の公式手順](https://support.google.com/pixelcamera/answer/14274129?hl=ja)
 3. ヘッドトラッカーで「カメラを探す」を押し、「PC カメラ」の一覧でスマホを選んでから「開始」を押します。トラッキング中は、先に「停止」を押します。
 
-このアプリで選べるのは、Windows がカメラとして認識する機器です。iPhone は Windows に USB ケーブルを挿すだけでは「PC カメラ」に出ません。スマホ版「線画アバター」からのトラッキング受信や USB テザリングを使う場合は、[線画アバター](https://github.com/suimintoreyo/line-face)の PC アプリを使います。
+このアプリで選べるのは、Windows がカメラとして認識する機器です。iPhone は Windows に USB ケーブルを挿すだけでは「PC カメラ」に出ません。
 
 ## 起動とビルド
 
 Node.js 22.12 以降で `npm ci` を実行します。`npm start` で起動し、`npm run dist:win` で `dist/` に Windows x64 のインストーラーを作成します。開発用の起動では macOS / Linux でもカメラと設定を確認できます。顔モデルは初回の起動準備またはビルド時に固定版を取得して SHA-256 を照合し、インストーラーに同梱します。
 
-追跡処理、設定仕様、角度メーターと Windows の接続処理は、線画アバターから同期したファイルを使用しています。更新するときは `npm run sync-core` を実行してください。元のプロジェクトが別の場所にある場合は `npm run sync-core -- <線画アバターのフォルダー>` でパスを指定できます。同期済みのファイルはここに含まれています。[線画アバター](https://github.com/suimintoreyo/line-face)
+`core/` の追跡処理、設定仕様、角度メーターと Windows の接続処理は、別のリポジトリと共通のファイルを取り込んだものです。取り込み済みのファイルがここに含まれているので、そのままビルドできます（直すときは元の側で直してから `npm run sync-core` で取り込みます）。
 
 リリースするときは `package.json` の版と同じ `v` 付きのタグを使います。GitHub Actions が Windows x64 用のインストーラーを作り、SHA-256 の一覧と、それぞれのビルド証明を付けて公開します。
 
