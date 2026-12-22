@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld("headTracker", {
   },
   setSettings: (patch) => ipcRenderer.invoke(channel + "setSettings", patch),
   setCamera: (options) => ipcRenderer.invoke(channel + "setCamera", options),
+  setSource: (source) => ipcRenderer.invoke(channel + "setSource", source),
   enableCameraList: () => ipcRenderer.invoke(channel + "enableCameraList"),
   center: () => ipcRenderer.invoke(channel + "center"),
   pushPose: (pose) => {

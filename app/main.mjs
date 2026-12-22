@@ -4,14 +4,16 @@ import { fileURLToPath } from "node:url";
 import { createTrackIR } from "../core/trackir.mjs";
 import { axes, fail, ok, runHeadtrack } from "./headtrack-runtime.mjs";
 import { entry, origin, scheme, serveApp } from "./protocol.mjs";
-import { cameraOptions, manifest, openSettings, settingsPatch } from "./settings.mjs";
+import { startPhoneServer } from "./phone-server.mjs";
+import { cameraOptions, manifest, openSettings, settingsPatch, sourceOption } from "./settings.mjs";
 
 const win32 = process.platform === "win32";
 const idle = { level: "", text: "停止中", values: {} };
 const preload = fileURLToPath(new URL("./preload.cjs", import.meta.url));
 const channel = "head-tracker:";
 const blocked = () => fail("この画面では使えません");
-let window, store, trackIR, runtime;
+let window, store, trackIR, runtime, phone, phoneRun = 0;
+let phoneState = null;
 let status = idle, statusSignature = JSON.stringify(idle);
 
 app.setName("Head Tracker");
@@ -20,7 +22,7 @@ protocol.registerSchemesAsPrivileged([{ scheme, privileges: {
 } }]);
 
 function state() {
-  return { on: Boolean(runtime), ...store.get(), status, platform: process.platform, manifest };
+  return { on: Boolean(runtime), ...store.get(), status, platform: process.platform, manifest, phone: phoneState };
 }
 
 function announce() {
@@ -37,10 +39,50 @@ function setStatus(next) {
   if (runtime) announce();
 }
 
+function stopPhone() {
+  phoneRun++;
+  const server = phone;
+  phone = undefined;
+  phoneState = null;
+  void server?.close().catch((error) => console.error("スマホとつなぐサーバーを止められません", error));
+}
+
+function phoneSnapshot(server) {
+  return { urls: server.urls, qr: server.qr, port: server.port, client: server.client() };
+}
+
+// 「スマホ」で開始したとき：スマホとつなぐサーバーを動かし、届いた姿勢を追跡処理へ渡す。
+async function startPhone() {
+  const run = ++phoneRun;
+  phoneState = { starting: true };
+  announce();
+  try {
+    const server = await startPhoneServer({
+      directory: app.getPath("userData"),
+      onPose: (pose) => { if (phone === server) runtime?.pose(pose); },
+      onChange: () => {
+        if (phone !== server) return;
+        phoneState = phoneSnapshot(server);
+        announce();
+      },
+    });
+    if (run !== phoneRun) { await server.close(); return; }
+    phone = server;
+    phoneState = phoneSnapshot(server);
+  } catch (error) {
+    if (run !== phoneRun) return;
+    console.error("スマホとつなぐサーバーを開始できません", error);
+    phoneState = { error: error.code === "EADDRINUSE" ? "スマホ用の通信ポートがほかのアプリで使われています" :
+      "スマホとつなぐ準備ができませんでした" };
+  }
+  announce();
+}
+
 function stopTracking() {
   const active = runtime;
   runtime = undefined;
   active?.close();
+  stopPhone();
   setStatus(idle);
 }
 
@@ -59,6 +101,7 @@ const handlers = {
     if (on) {
       try { runtime = runHeadtrack({ settings: store.get().settings, trackIR, onStatus: setStatus, onError: runtimeError }); }
       catch (error) { runtimeError(error); return fail("追跡の準備ができませんでした"); }
+      if (store.get().source === "phone") void startPhone();
     } else stopTracking();
     announce();
     return ok();
@@ -77,6 +120,14 @@ const handlers = {
     if (!checked) return fail("カメラの設定を確認してください");
     if (runtime) return fail("カメラを変更する前に追跡を停止してください");
     if (!store.save(checked)) return fail("カメラの設定を保存できません");
+    announce();
+    return ok();
+  },
+  setSource(source) {
+    const checked = sourceOption(source);
+    if (!checked) return fail("顔を読むカメラを確認してください");
+    if (runtime) return fail("切り替える前に追跡を停止してください");
+    if (!store.save({ source: checked })) return fail("設定を保存できません");
     announce();
     return ok();
   },

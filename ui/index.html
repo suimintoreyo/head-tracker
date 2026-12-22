@@ -11,6 +11,15 @@
     <h1>ヘッドトラッカー</h1>
 
     <section class="card" aria-label="トラッキング">
+      <div class="input-row">
+        <span class="input-label" id="source-label">顔を読むカメラ</span>
+        <div class="segs" role="group" aria-labelledby="source-label">
+          <button type="button" data-source="pc" aria-pressed="true" disabled>PC のカメラ</button>
+          <button type="button" data-source="phone" aria-pressed="false" disabled>スマホ（Wi-Fi）</button>
+        </div>
+      </div>
+
+      <div id="pc-camera" class="source-panel">
       <div class="camera-settings">
         <label class="camera-field">
           <span>PC カメラ</span>
@@ -31,6 +40,30 @@
         <p id="camera-help" class="help camera-help">対応する Android は、データ通信対応の USB ケーブルでつなぎ、スマホの「USB の接続用途」で「ウェブカメラ」を選びます。「カメラを探す」を押し、「PC カメラ」でスマホを選んでから「開始」を押します。</p>
       </div>
       <p id="camera-message" class="help" role="status" hidden></p>
+      </div>
+
+      <div id="phone-panel" class="source-panel" hidden>
+        <p id="phone-idle" class="help">スマホのブラウザで顔を読み取り、頭の向きと位置の数値だけを Wi-Fi で受け取ります。「開始」を押すと、スマホで読む QR が出ます。</p>
+        <div id="phone-pair" class="phone-pair" hidden>
+          <img id="phone-qr" alt="スマホで読む QR コード" width="168" height="168">
+          <div class="phone-steps">
+            <ol>
+              <li>スマホを PC と同じ Wi-Fi につなぐ</li>
+              <li>スマホのカメラでこの QR を読み、Chrome で開く</li>
+              <li>「この接続ではプライバシーが保護されません」が出たら「詳細設定」→「アクセスする」</li>
+              <li>スマホで「開始」を押す</li>
+            </ol>
+            <p id="phone-address" class="addr"></p>
+            <p id="phone-more" class="help" hidden></p>
+            <p class="help">初めて使うとき、Windows のファイアウォールの確認が出たら「プライベート ネットワーク」で許可してください。</p>
+          </div>
+        </div>
+        <div id="phone-linked" class="linked" hidden>
+          <span class="dot" aria-hidden="true"></span>
+          <b id="phone-name"></b>
+          <button type="button" id="phone-show-qr" class="button">QR をもう一度出す</button>
+        </div>
+      </div>
 
       <div class="tracking-actions">
         <button type="button" id="toggle-tracking" class="button primary" disabled>開始</button>

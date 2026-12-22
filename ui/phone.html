@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ヘッドトラッカー</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/style.css">
+  <link rel="stylesheet" href="/ui/phone.css">
+</head>
+<body>
+  <main class="phone">
+    <h1>ヘッドトラッカー</h1>
+    <div id="link-status" class="tracking-status" data-level="warn"><span id="link-label">PC につないでいます…</span></div>
+    <div class="cam">
+      <video id="camera-video" autoplay muted playsinline></video>
+      <div id="face" class="face none" aria-hidden="true"></div>
+    </div>
+    <div id="stats" class="stat" hidden>
+      <div>顔<b id="stat-face">探しています</b></div>
+      <div>送っている数<b id="stat-rate">0 Hz</b></div>
+    </div>
+    <label id="fps-field" class="camera-field">
+      <span>更新頻度</span>
+      <select id="camera-fps">
+        <option value="30" selected>30 Hz</option>
+        <option value="60">60 Hz</option>
+      </select>
+    </label>
+    <button type="button" id="toggle" class="button primary big" disabled>開始</button>
+    <p id="message" class="help warn" role="status" hidden></p>
+    <p id="hint" class="help">スマホを顔の正面、30〜60 cm くらいに立てて置きます。追跡中は画面を消さず、この画面のままにしてください。</p>
+    <p id="privacy" class="help" hidden>映像は PC に送りません。頭の向きと位置の数値だけを送ります。</p>
+  </main>
+  <script type="module" src="/ui/phone.mjs"></script>
+</body>
+</html>

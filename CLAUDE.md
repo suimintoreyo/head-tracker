@@ -11,6 +11,7 @@ PC のカメラで頭の向きと位置を読み取り、TrackIR 対応ゲーム
 ```sh
 npm ci
 npm start             # 開発用の起動（macOS でもカメラと設定は確認できる）
+npm test              # スマホとつなぐサーバー（app/phone-server.mjs）のテスト
 npm run dist:win      # dist/ に Windows x64 のインストーラー
 npm run sync-core     # core/ を線画アバター（~/dev/simply_face_tracking）から取り込み直す
 ```

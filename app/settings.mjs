@@ -24,6 +24,11 @@ export function cameraOptions(options) {
   return fps === 30 || fps === 60 ? { deviceId, fps } : null;
 }
 
+// 顔を読むカメラ：PC のカメラ（pc）か、スマホ（phone）か。
+export function sourceOption(source) {
+  return source === "pc" || source === "phone" ? source : null;
+}
+
 export function openSettings(directory) {
   const file = join(directory, "settings.json");
   let saved;
@@ -33,6 +38,7 @@ export function openSettings(directory) {
   let current = {
     settings: { ...manifest.defaults, ...valid },
     ...(cameraOptions(saved) ?? { deviceId: "", fps: 60 }),
+    source: sourceOption(saved?.source) ?? "pc",
   };
 
   return {

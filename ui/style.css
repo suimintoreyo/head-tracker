@@ -203,3 +203,16 @@ summary::marker { color: var(--muted); }
   .tracking-status::before { border: 1px solid; }
   .segs button[aria-pressed="true"] { outline: 1px solid Highlight; }
 }
+
+.input-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.input-label { font-size: 12px; font-weight: 700; }
+.source-panel { display: grid; gap: 12px; }
+.phone-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px; border-radius: 12px; background: var(--panel-2); }
+.phone-pair img { display: block; width: 168px; height: 168px; border-radius: 8px; background: #fff; image-rendering: pixelated; }
+.phone-steps { display: grid; gap: 8px; min-width: 0; }
+.phone-steps ol { display: grid; gap: 4px; margin: 0; padding-left: 1.3em; font-size: 13px; }
+.addr { color: var(--muted); font: 12px ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
+.linked { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); font-size: 13px; }
+.linked b { flex: 1 1 160px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+@media (max-width: 520px) { .phone-pair { grid-template-columns: minmax(0, 1fr); justify-items: center; } }

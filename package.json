@@ -14,10 +14,14 @@
     "sync-core": "node scripts/sync-core.mjs",
     "prepare-bundle": "node scripts/prepare.mjs",
     "start": "npm run prepare-bundle && electron .",
-    "dist:win": "npm run prepare-bundle && electron-builder --win --x64 --publish never"
+    "dist:win": "npm run prepare-bundle && electron-builder --win --x64 --publish never",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
-    "koffi": "2.16.4"
+    "koffi": "2.16.4",
+    "qrcode": "1.5.4",
+    "selfsigned": "5.5.0",
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@mediapipe/tasks-vision": "0.10.14",

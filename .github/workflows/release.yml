@@ -23,6 +23,7 @@ jobs:
       - name: タグとアプリの版を照合
         run: node -e "const version = require('./package.json').version; if (process.env.GITHUB_REF_NAME !== 'v' + version) throw new Error('タグと package.json の版を揃えてください');"
       - run: npm ci
+      - run: npm test
       - run: npm run dist:win
       - name: 配布するファイルを取り出す
         shell: bash

@@ -214,7 +214,8 @@ export function createCameraTracking({ video, onPose, onState }) {
     startPlaybackFrames(session);
   }
 
-  async function start(deviceId = '', fps = 60) {
+  // facingMode：スマホでは 'user'（前カメラ）。deviceId を選んだときは使わない。
+  async function start(deviceId = '', fps = 60, { facingMode } = {}) {
     if (active) release(active);
     const session = {
       controller: new AbortController(),
@@ -235,7 +236,7 @@ export function createCameraTracking({ video, onPose, onState }) {
         video: {
           width: { ideal: 640 }, height: { ideal: 480 },
           frameRate: { ideal: session.fps, max: session.fps },
-          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+          ...(deviceId ? { deviceId: { exact: deviceId } } : facingMode ? { facingMode } : {}),
         },
       }), signal, 15000, 'カメラの起動がタイムアウトしました', stopStream);
       if (session !== active) {
