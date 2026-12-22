@@ -16,3 +16,5 @@ npm run dist:win      # dist/ に Windows x64 のインストーラー
 npm run sync-core     # core/ を線画アバター（~/dev/simply_face_tracking）から取り込み直す
 ```
 `core/` は直接直さず、元の simply_face_tracking 側で直してから同期する。リリースは `package.json` の版と同じ `v` 付きタグで GitHub Actions が作る。
+
+- あとで「なんでこうしたんだっけ」となりそうな設計の決定をしたら ADR（`docs/adr/`）に書く。その辺りの設計を変える前には関係する ADR を読む。小さな変更には要らない
